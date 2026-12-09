@@ -36,9 +36,10 @@ jobs:
 
       - name: Compilar
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          # O segredo é o arquivo da chave (secret KEYSTORE_BASE64); a senha não precisa ser secreta.
+          KEYSTORE_PASSWORD: treinoapp
+          KEY_ALIAS: treino
+          KEY_PASSWORD: treinoapp
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
