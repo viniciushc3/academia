@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Home Assistant (API REST na rede local ou Nabu Casa) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Health Connect (leitura dos treinos do relógio via Mi Fitness) -->
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
@@ -28,6 +31,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
         android:theme="@style/Theme.Treino">
 
         <activity

@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.viniciushc3.treino.data.AppDatabase
 import com.viniciushc3.treino.data.Repo
+import com.viniciushc3.treino.ha.HomeAssistant
 import com.viniciushc3.treino.health.HealthConnectManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,12 +19,15 @@ class TreinoApp : Application() {
         private set
     lateinit var health: HealthConnectManager
         private set
+    lateinit var homeAssistant: HomeAssistant
+        private set
 
     override fun onCreate() {
         super.onCreate()
         db = AppDatabase.build(this)
-        repo = Repo(this, db, appScope)
-        health = HealthConnectManager(this, db)
+        homeAssistant = HomeAssistant(this, db, appScope)
+        repo = Repo(this, db, appScope, homeAssistant)
+        health = HealthConnectManager(this, db) { result -> homeAssistant.onRunsImported(result.newRuns) }
         appScope.launch { db.seedIfEmpty() }
     }
 }

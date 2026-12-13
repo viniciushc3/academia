@@ -130,7 +130,7 @@ fun RunsScreen(nav: NavController) {
 
     if (manual) ManualRunDialog(onDismiss = { manual = false }) { run ->
         manual = false
-        repo.launch { this.runs.insert(run) }
+        repo.launch { addManualRun(run) }
     }
 }
 

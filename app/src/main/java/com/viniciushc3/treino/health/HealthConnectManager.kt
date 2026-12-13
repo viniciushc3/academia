@@ -44,7 +44,11 @@ sealed interface SyncStatus {
  * Lê do Health Connect as sessões gravadas pelo Mi Fitness (Redmi Watch):
  * corridas viram registros de corrida; treinos de força são associados ao treino de academia do mesmo horário.
  */
-class HealthConnectManager(private val context: Context, private val db: AppDatabase) {
+class HealthConnectManager(
+    private val context: Context,
+    private val db: AppDatabase,
+    private val onSynced: (SyncResult) -> Unit = {},
+) {
 
     private val prefs = context.getSharedPreferences("health", Context.MODE_PRIVATE)
     private val mutex = Mutex()
@@ -102,6 +106,7 @@ class HealthConnectManager(private val context: Context, private val db: AppData
             val result = doSync(start, now, granted)
             prefs.edit().putLong("last_sync", now.toEpochMilli()).apply()
             _status.value = SyncStatus.Done(result, now.toEpochMilli())
+            onSynced(result)
             result
         } catch (e: Exception) {
             _status.value = SyncStatus.Failed(e.message ?: e.javaClass.simpleName)

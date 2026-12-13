@@ -143,6 +143,8 @@ fun SettingsScreen(nav: NavController) {
                 )
             }
 
+            HomeAssistantCard()
+
             SettingsCard("Backup") {
                 Text(
                     "Os dados ficam só neste celular. Exporte um backup para trocar de aparelho ou guardar no Google Drive.",

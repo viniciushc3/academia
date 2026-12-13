@@ -14,6 +14,37 @@ App Android pessoal para **musculação e corrida**, com os treinos do relógio 
 2. No **Treino**: Treinar > ⚙ Ajustes > *Conectar ao Health Connect* e conceda todas as permissões.
 3. Grave corridas e treinos de força pelo relógio normalmente. Quando o relógio sincronizar com o Mi Fitness, o app importa ao ser aberto (ou em Corridas > *Importar do relógio*).
 
+## Ligar ao Home Assistant
+
+1. No Home Assistant: clique no seu perfil > **Segurança** > *Tokens de acesso de longa duração* > **Criar token**. Copie o token.
+2. No **Treino**: ⚙ Ajustes > **Home Assistant**, preencha a URL (ex.: `http://192.168.0.10:8123` em casa, ou o endereço do Nabu Casa para funcionar fora de casa) e cole o token. Toque em *Salvar e testar conexão*.
+
+O token fica guardado só no celular. O app passa a criar estas entidades no HA:
+
+| Entidade | Valor |
+|---|---|
+| `binary_sensor.treino_em_andamento` | `on` durante um treino de academia (atributos: nome, início) |
+| `sensor.treino_ultimo_treino` | data/hora do último treino (atributos: nome, duração, exercícios, séries, volume em kg, FC, kcal) |
+| `sensor.treino_ultima_corrida` | data/hora da última corrida (atributos: distância, duração, ritmo, FC, kcal) |
+| `sensor.treino_treinos_semana` | treinos de academia desde segunda-feira |
+| `sensor.treino_km_semana` | km corridos desde segunda-feira |
+
+E dispara os eventos `treino_iniciado`, `treino_finalizado` e `treino_corrida_nova` (com os mesmos dados), para usar como gatilho de automação. Exemplo:
+
+```yaml
+automation:
+  - alias: Música na academia de casa
+    triggers:
+      - trigger: event
+        event_type: treino_iniciado
+    actions:
+      - action: media_player.media_play
+        target:
+          entity_id: media_player.sala
+```
+
+Os sensores criados pela API somem quando o Home Assistant reinicia; o app envia de novo ao ser aberto (ou em Ajustes > *Enviar dados agora*).
+
 ## O que tem nesta versão
 
 **Musculação**
