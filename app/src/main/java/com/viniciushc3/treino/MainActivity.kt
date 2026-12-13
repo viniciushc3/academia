@@ -38,5 +38,7 @@ class MainActivity : ComponentActivity() {
         if (System.currentTimeMillis() - app.health.lastSyncAt > 5 * 60_000) {
             app.appScope.launch { app.health.sync() }
         }
+        // Reenvia os sensores ao Home Assistant (eles somem quando o HA reinicia)
+        app.homeAssistant.refresh()
     }
 }

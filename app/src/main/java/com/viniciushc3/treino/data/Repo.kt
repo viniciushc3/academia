@@ -2,6 +2,7 @@ package com.viniciushc3.treino.data
 
 import android.content.Context
 import androidx.room.withTransaction
+import com.viniciushc3.treino.ha.HomeAssistant
 import com.viniciushc3.treino.timer.RestTimer
 import com.viniciushc3.treino.util.firstNumber
 import kotlinx.coroutines.CoroutineScope
@@ -28,6 +29,7 @@ class Repo(
     private val context: Context,
     val db: AppDatabase,
     private val scope: CoroutineScope,
+    private val homeAssistant: HomeAssistant,
 ) {
     val exercises = db.exerciseDao()
     val routines = db.routineDao()
@@ -73,7 +75,7 @@ class Repo(
     /** Começa um treino (a partir de uma ficha ou livre). Se já houver um em andamento, devolve ele. */
     suspend fun startWorkout(routineId: Long?): Long {
         workouts.getActive()?.let { return it.id }
-        return db.withTransaction {
+        val newId = db.withTransaction {
             val routine = routineId?.let { routines.get(it) }
             val workoutId = workouts.insert(
                 Workout(routineId = routine?.id, name = routine?.name ?: "Treino livre", startedAt = System.currentTimeMillis())
@@ -96,6 +98,8 @@ class Repo(
             }
             workoutId
         }
+        homeAssistant.onWorkoutStarted(newId)
+        return newId
     }
 
     suspend fun addExerciseToWorkout(workoutId: Long, exerciseId: Long) {
@@ -159,11 +163,13 @@ class Repo(
         workouts.deleteUndoneSets(workoutId)
         workouts.update(w.copy(endedAt = System.currentTimeMillis()))
         RestTimer.stop(context)
+        homeAssistant.onWorkoutFinished(workoutId)
     }
 
     suspend fun discardWorkout(workoutId: Long) {
         workouts.get(workoutId)?.let { workouts.delete(it) }
         RestTimer.stop(context)
+        homeAssistant.refresh()
     }
 
     /** Sugestão para cada série: o que foi feito na mesma série do último treino desse exercício. */
@@ -173,6 +179,13 @@ class Repo(
     suspend fun targetRepsFor(routineId: Long?): Map<Long, Int?> {
         if (routineId == null) return emptyMap()
         return routines.getItems(routineId).associate { it.item.exerciseId to firstNumber(it.item.targetReps) }
+    }
+
+    // ---------- Corridas ----------
+
+    suspend fun addManualRun(run: Run) {
+        runs.insert(run)
+        homeAssistant.refresh()
     }
 
     // ---------- Backup ----------
